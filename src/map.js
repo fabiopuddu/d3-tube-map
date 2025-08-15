@@ -24,12 +24,32 @@ export default function() {
     selection.each(function(data) {
       _data = transformData(data);
 
+<<<<<<< Updated upstream
       var minX = d3.min(_data.raw, function(line) {
         return d3.min(line.nodes, function(node) {
           return node.coords[0];
         });
       });
 
+      var maxX = d3.max(_data.raw, function(line) {
+        return d3.max(line.nodes, function(node) {
+=======
+
+      var minX = d3.min(_data.raw, function(line) {
+        return d3.min(line.nodes, function(node) {
+>>>>>>> Stashed changes
+          return node.coords[0];
+        });
+      });
+
+<<<<<<< Updated upstream
+      var minY = d3.min(_data.raw, function(line) {
+        return d3.min(line.nodes, function(node) {
+          return node.coords[1];
+        });
+      });
+
+=======
       var maxX = d3.max(_data.raw, function(line) {
         return d3.max(line.nodes, function(node) {
           return node.coords[0];
@@ -42,6 +62,7 @@ export default function() {
         });
       });
 
+>>>>>>> Stashed changes
       var maxY = d3.max(_data.raw, function(line) {
         return d3.max(line.nodes, function(node) {
           return node.coords[1];
@@ -85,6 +106,8 @@ export default function() {
       drawInterchanges();
       drawStations();
       drawLabels();
+      drawLineLabels();
+      drawLegend();
     });
   }
 
@@ -125,6 +148,7 @@ export default function() {
       .attr('stroke', '#CCECF4')
       .attr('fill', 'none')
       .attr('stroke-width', 1.8 * lineWidth);
+<<<<<<< Updated upstream
   }
 
   function drawLines() {
@@ -191,6 +215,258 @@ export default function() {
       .classed('interchange', true)
       .style('cursor', 'pointer');
   }
+=======
+  }
+function drawLines() {
+  gMap
+    .append('g')
+    .attr('class', 'lines')
+    .selectAll('path')
+    .data(_data.lines.lines)
+    .enter()
+    .append('path')
+    .attr('d', function(d) {
+      return line(d, xScale, yScale, lineWidth, lineWidthTickRatio);
+    })
+    .attr('id', function(d) {
+      return d.name; // this will be used by textPath
+    })
+    .attr('stroke', function(d) {
+      return d.color;
+    })
+    .attr('fill', 'none')
+    .attr('stroke-width', function(d) {
+      return d.highlighted ? lineWidth * 1.3 : lineWidth;
+    })
+    .classed('line', true);
+}
+
+function drawLineLabels() {
+  const labelsGroup = gMap.append('g').attr('class', 'line-labels');
+
+  _data.lines.lines.forEach(lineData => {
+    const nodes = lineData.nodes;
+    if (!nodes || nodes.length < 2) return;
+
+    // Pick two nodes in the middle-ish of the line for label positioning
+    const midIndex = Math.floor(nodes.length / 2);
+    const n1 = nodes[midIndex - 1].coords;
+    const n2 = nodes[midIndex].coords;
+
+    const x1 = xScale(n1[0]);
+    const y1 = yScale(n1[1]);
+    const x2 = xScale(n2[0]);
+    const y2 = yScale(n2[1]);
+
+    // Compute midpoint
+    const xm = (x1 + x2) / 2;
+    const ym = (y1 + y2) / 2;
+
+    // Determine angle to flip label if necessary
+    const angleRad = Math.atan2(y2 - y1, x2 - x1);
+    let angleDeg = angleRad * (180 / Math.PI);
+
+    // Flip upside-down labels
+    if (angleDeg > 90) angleDeg -= 180;
+    if (angleDeg < -90) angleDeg += 180;
+
+    labelsGroup.append('text')
+      .attr('x', xm)
+      .attr('y', ym - lineWidth) // offset above the line
+      .attr('transform', `rotate(${angleDeg}, ${xm}, ${ym})`)
+      .style('font-size', lineWidth * 1.2 + 'px')
+      .style('font-weight', 'bold')
+      .style('fill', lineData.color)
+      .style('paint-order', 'stroke')
+      .style('stroke', '#fff')
+      .style('stroke-width', 3)
+      .style('text-anchor', 'middle')
+      .text(lineData.title || lineData.name);
+  });
+}
+
+function drawLegend() {
+  // Remove any existing legend
+  gMap.selectAll('.legend').remove();
+  console.log('Drawing legend...');
+
+  const legendPadding = 10;
+  const boxSize = 20;
+  const spacing = 5;
+  const textOffset = boxSize + 5;
+  const maxHeight = 300; // max vertical space before wrapping
+  const lineHeight = boxSize + spacing;
+
+  const legendGroup = gMap.append('g')
+    .attr('class', 'legend');
+
+  // Build a unique operator->color map
+  const operatorMap = new Map();
+  _data.lines.lines.forEach(line => {
+    console.log('Processing line:', line.name, 'Operator:', line.operator, 'Color:', line.color);
+    if (line.operator && line.color && !operatorMap.has(line.operator)) {
+      operatorMap.set(line.operator, line.color);
+    }
+  });
+
+  if (operatorMap.size === 0) {
+    console.warn('No operators found to display in legend.');
+  } else {
+    console.log('Operators to display in legend:', Array.from(operatorMap.entries()));
+  }
+
+  let xOffset = legendPadding;
+  let yOffset = legendPadding;
+  let column = 0;
+
+  operatorMap.forEach((color, operator) => {
+    // Check if adding this item exceeds maxHeight
+    if (yOffset + lineHeight > maxHeight) {
+      column++;
+      xOffset = legendPadding + column * 200; // adjust column width
+      yOffset = legendPadding;
+    }
+
+    console.log(`Adding legend item: ${operator} with color ${color} at (${xOffset}, ${yOffset})`);
+
+    const itemGroup = legendGroup.append('g')
+      .attr('transform', `translate(${xOffset}, ${yOffset})`);
+
+    // Color box
+    itemGroup.append('rect')
+      .attr('width', boxSize)
+      .attr('height', boxSize)
+      .attr('fill', color)
+      .attr('stroke', '#333')
+      .attr('rx', 4)
+      .attr('ry', 4);
+
+    // Text with operator name
+    const textEl = itemGroup.append('text')
+      .attr('x', textOffset)
+      .attr('y', boxSize / 1.5)
+      .style('font-size', '14px')
+      .style('font-family', 'Arial, sans-serif')
+      .style('font-weight', 'bold')
+      .style('fill', '#333')
+      .text(operator);
+
+    if (!textEl) {
+      console.warn(`Failed to create text element for operator: ${operator}`);
+    }
+
+    yOffset += lineHeight;
+  });
+
+  // Optional: background box behind the legend for clarity
+  const legendBBox = legendGroup.node().getBBox();
+  console.log('Legend bounding box:', legendBBox);
+
+  legendGroup.insert('rect', ':first-child')
+    .attr('x', legendBBox.x - 5)
+    .attr('y', legendBBox.y - 5)
+    .attr('width', legendBBox.width + 10)
+    .attr('height', legendBBox.height + 10)
+    .attr('fill', 'rgba(255,255,255,0.85)')
+    .attr('stroke', '#aaa')
+    .attr('rx', 6)
+    .attr('ry', 6);
+}
+
+
+
+
+
+
+
+
+
+
+
+function drawInterchanges() {
+  var fgColor = '#000000';
+  var bgColor = '#ffffff';
+  gMap
+    .append('g')
+    .attr('class', 'interchanges')
+    .selectAll('path')
+    .data(_data.stations.interchanges())
+    .enter()
+    .append('g')
+    .attr('id', function(d) {
+      return d.name;
+    })
+    .on('click', function() {
+      var label = d3.select(this);
+      var name = label.attr('id');
+      listeners.call('click', this, name);
+    })
+    .append('path')
+    .attr('d', d => interchange(lineWidth, d.marker.length)())
+.attr('transform', function (d) {
+  const markers = d.marker;
+  if (!markers || markers.length === 0) return null;
+
+  let sumX = 0;
+  let sumY = 0;
+  let sumDX = 0;
+  let sumDY = 0;
+  let count = 0;
+
+  for (const marker of markers) {
+    const lineData = _data.lines.lines.find(l => l.name === marker.line);
+    if (!lineData) continue;
+
+    const nodes = lineData.nodes || [];
+    const i = nodes.findIndex(n => n.name === d.name);
+    if (i === -1) continue;
+
+    const shiftX = marker.shiftX || 0;
+    const shiftY = marker.shiftY || 0;
+
+    const baseX = xScale(d.x + shiftX * lineWidthMultiplier);
+    const baseY = yScale(d.y + shiftY * lineWidthMultiplier);
+
+    sumX += baseX;
+    sumY += baseY;
+
+    let dx = 0, dy = 0;
+    if (i < nodes.length - 1) {
+      dx = nodes[i + 1].coords[0] - nodes[i].coords[0];
+      dy = nodes[i + 1].coords[1] - nodes[i].coords[1];
+    } else if (i > 0) {
+      dx = nodes[i].coords[0] - nodes[i - 1].coords[0];
+      dy = nodes[i].coords[1] - nodes[i - 1].coords[1];
+    }
+
+    sumDX += dx;
+    sumDY += dy;
+
+    count++;
+  }
+
+  if (count === 0) return null;
+
+  const cx = sumX / count;
+  const cy = sumY / count;
+
+  const angleRad = Math.atan2(sumDY, sumDX);
+  const angleDeg = (angleRad * 180) / Math.PI + 90;
+
+  return `translate(${cx}, ${cy}) rotate(${angleDeg})`;
+})
+
+    .attr('stroke-width', lineWidth / 2)
+    .attr('fill', function(d) {
+      return d.visited ? fgColor : bgColor;
+    })
+    .attr('stroke', function(d) {
+      return d.visited ? bgColor : fgColor;
+    })
+    .classed('interchange', true)
+    .style('cursor', 'pointer');
+}
+>>>>>>> Stashed changes
 
   function drawStations() {
     gMap
@@ -269,6 +545,7 @@ export default function() {
       })
       .style('font-size', lineWidth + 'px')
       .style('-webkit-user-select', 'none')
+<<<<<<< Updated upstream
       .attr('class', function(d) {
         return d.marker
           .map(function(marker) {
@@ -276,6 +553,15 @@ export default function() {
           })
           .join(' ');
       })
+=======
+.attr('class', function(d) {
+  return (Array.isArray(d.marker) ? d.marker : [])
+    .map(function(marker) {
+      return marker.line;
+    })
+    .join(' ');
+})
+>>>>>>> Stashed changes
       .classed('highlighted', function(d) {
         return d.visited;
       })
@@ -291,7 +577,56 @@ export default function() {
     };
   }
 
+
+function pickCoord(coords, labelPos) {
+  switch (labelPos) {
+    case "n":
+      return coords.reduce((a, b) =>
+        b.y > a.y ? b : b.y === a.y ? (Math.abs(b.shiftY) < Math.abs(a.shiftY) ? b : a) : a
+      );
+    case "s":
+      return coords.reduce((a, b) =>
+        b.y < a.y ? b : b.y === a.y ? (Math.abs(b.shiftY) < Math.abs(a.shiftY) ? b : a) : a
+      );
+    case "e":
+      return coords.reduce((a, b) =>
+        b.x > a.x ? b : b.x === a.x ? (Math.abs(b.shiftX) < Math.abs(a.shiftX) ? b : a) : a
+      );
+    case "w":
+      return coords.reduce((a, b) =>
+        b.x < a.x ? b : b.x === a.x ? (Math.abs(b.shiftX) < Math.abs(a.shiftX) ? b : a) : a
+      );
+    default:
+      return coords[0]; // fallback
+  }
+}
+
+function selectLabelNode(nodes, labelPos) {
+  switch (labelPos) {
+    case "n":
+      return nodes.reduce((best, node) =>
+        node.y > best.y || (node.y === best.y && Math.abs(node.shiftY) < Math.abs(best.shiftY)) ? node : best
+      );
+    case "s":
+      return nodes.reduce((best, node) =>
+        node.y < best.y || (node.y === best.y && Math.abs(node.shiftY) < Math.abs(best.shiftY)) ? node : best
+      );
+    case "e":
+      return nodes.reduce((best, node) =>
+        node.x > best.x || (node.x === best.x && Math.abs(node.shiftX) < Math.abs(best.shiftX)) ? node : best
+      );
+    case "w":
+      return nodes.reduce((best, node) =>
+        node.x < best.x || (node.x === best.x && Math.abs(node.shiftX) < Math.abs(best.shiftX)) ? node : best
+      );
+    default:
+      return nodes[0];
+  }
+}
+
+
   function extractStations(data) {
+<<<<<<< Updated upstream
     data.lines.forEach(function(line) {
       for (var node = 0; node < line.nodes.length; node++) {
         var d = line.nodes[node];
@@ -300,12 +635,26 @@ export default function() {
 
         if (!data.stations.hasOwnProperty(d.name))
           throw new Error('Cannot find station with key: ' + d.name);
+=======
+  const stationCoordsByName = {};
 
-        var station = data.stations[d.name];
+  data.lines.forEach(function (line) {
+    const lineShiftX = (line.shiftCoords && line.shiftCoords[0]) || 0;
+    const lineShiftY = (line.shiftCoords && line.shiftCoords[1]) || 0;
 
-        station.x = d.coords[0];
-        station.y = d.coords[1];
+    line.nodes.forEach(function (d) {
+      if (!d.name || !data.stations[d.name]) return;
+>>>>>>> Stashed changes
 
+      const station = data.stations[d.name];
+      station.label = station.label || d.label;
+      station.marker = station.marker || [];
+
+      // Use unshifted base coordinates
+      const x = d.coords[0];
+      const y = d.coords[1];
+
+<<<<<<< Updated upstream
         if (station.labelPos === undefined) {
           station.labelPos = d.labelPos;
           station.labelShiftX = d.hasOwnProperty('labelShiftCoords')
@@ -337,10 +686,26 @@ export default function() {
         station.label = data.stations[d.name].label;
         station.position = data.stations[d.name].position;
         station.visited = false;
+=======
+      // Shift for rendering only (combined: line + node)
+      const shiftX = lineShiftX + ((d.shiftCoords && d.shiftCoords[0]) || 0);
+      const shiftY = lineShiftY + ((d.shiftCoords && d.shiftCoords[1]) || 0);
 
-        if (!d.hide) {
-          station.marker = station.marker || [];
+      const labelPos = d.labelPos || station.labelPos || "S";
+>>>>>>> Stashed changes
 
+      const marker = {
+        x,
+        y,
+        shiftX,
+        shiftY,
+        labelPos,
+        line: line.name,
+        color: line.color,
+        marker: d.marker || "station",
+      };
+
+<<<<<<< Updated upstream
           station.marker.push({
             line: line.name,
             color: line.color,
@@ -354,11 +719,48 @@ export default function() {
               : line.shiftCoords[1],
           });
         }
+=======
+      if (!stationCoordsByName[d.name]) {
+        stationCoordsByName[d.name] = [];
+      }
+      stationCoordsByName[d.name].push(marker);
+
+      if (!d.hide) {
+        station.marker.push({
+          line: line.name,
+          color: line.color,
+          labelPos,
+          marker: marker.marker,
+          shiftX,
+          shiftY,
+        });
+>>>>>>> Stashed changes
       }
     });
+  });
 
-    return stationList(data.stations);
+  // Choose one label anchor per station
+  for (var name in stationCoordsByName) {
+    if (!stationCoordsByName.hasOwnProperty(name)) continue;
+
+    var station = data.stations[name];
+    var markers = stationCoordsByName[name];
+    var labelPos = (station.labelPos || markers[0].labelPos || "S").toLowerCase();
+
+    var anchor = selectLabelNode(markers, labelPos);
+
+    station.x = anchor.x;
+    station.y = anchor.y;
+    station.labelPos = labelPos;
+    station.labelShiftX = anchor.shiftX;
+    station.labelShiftY = anchor.shiftY;
   }
+
+  return stationList(data.stations);
+}
+
+
+
 
   function extractLines(data) {
     var lines = [];
@@ -369,6 +771,7 @@ export default function() {
         title: line.label,
         stations: [],
         color: line.color,
+        operator: line.operator || 'Unknown',
         shiftCoords: line.shiftCoords,
         nodes: line.nodes,
         highlighted: false,
@@ -393,11 +796,19 @@ export default function() {
     var textAnchor;
     var offset = lineWidth * 1.8;
 
-    var numLines = data.label.split(/\n/).length;
+    const data_safe = data.label || ''
+
+    var numLines = data_safe.split(/\n/).length;
 
     var sqrt2 = Math.sqrt(2);
 
+<<<<<<< Updated upstream
     switch (data.labelPos.toLowerCase()) {
+=======
+    const labelPos_safe = data.labelPos || ''
+
+    switch (labelPos_safe.toLowerCase()) {
+>>>>>>> Stashed changes
       case 'n':
         pos = [0, lineWidth * (numLines - 1) + offset];
         textAnchor = 'middle';

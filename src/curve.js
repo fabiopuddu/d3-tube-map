@@ -1,14 +1,45 @@
 import * as d3 from 'd3';
+<<<<<<< Updated upstream
+=======
 
+
+export function interchange(lineWidth, numLines = 1) {
+  const lengthPerLine = 1.6 * lineWidth;
+  const width = Math.max(3 * lineWidth, numLines * lengthPerLine);
+  const height = 1.2 * lineWidth;
+  const radius = height / 2;
+
+  return function () {
+    // Shift shape so it's centered at (0,0)
+    const xOffset = -width / 2;
+    const yOffset = -height / 2;
+
+    return `
+      M${xOffset + radius},${yOffset}
+      h${width - 2 * radius}
+      a${radius},${radius} 0 0 1 ${radius},${radius}
+      v${height - 2 * radius}
+      a${radius},${radius} 0 0 1 -${radius},${radius}
+      h${2 * radius - width}
+      a${radius},${radius} 0 0 1 -${radius},-${radius}
+      v${2 * radius - height}
+      a${radius},${radius} 0 0 1 ${radius},-${radius}
+      Z`;
+  };
+}
+
+>>>>>>> Stashed changes
+
+/*
 export function interchange(lineWidth) {
   return d3
     .arc()
-    .innerRadius(0)
-    .outerRadius(1.25 * lineWidth)
+    .innerRadius(0 * lineWidth)
+    .outerRadius(0.8 * lineWidth)
     .startAngle(0)
     .endAngle(2 * Math.PI);
 }
-
+*/
 export function station(
   d,
   xScale,
@@ -56,8 +87,12 @@ export function station(
     default:
       break;
   }
+<<<<<<< Updated upstream
 
   return lineFunction([
+=======
+return lineFunction([
+>>>>>>> Stashed changes
     [
       d.x +
         d.shiftX * lineWidthMultiplier +
@@ -76,7 +111,12 @@ export function station(
         (lineWidthMultiplier / 2) * dir[1] +
         (lineWidthMultiplier / lineWidthTickRatio) * dir[1],
     ],
+<<<<<<< Updated upstream
   ]);
+=======
+  ]);	
+
+>>>>>>> Stashed changes
 }
 
 export function line(data, xScale, yScale, lineWidth, lineWidthTickRatio) {
