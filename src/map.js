@@ -24,32 +24,13 @@ export default function() {
     selection.each(function(data) {
       _data = transformData(data);
 
-<<<<<<< Updated upstream
+
       var minX = d3.min(_data.raw, function(line) {
         return d3.min(line.nodes, function(node) {
           return node.coords[0];
         });
       });
 
-      var maxX = d3.max(_data.raw, function(line) {
-        return d3.max(line.nodes, function(node) {
-=======
-
-      var minX = d3.min(_data.raw, function(line) {
-        return d3.min(line.nodes, function(node) {
->>>>>>> Stashed changes
-          return node.coords[0];
-        });
-      });
-
-<<<<<<< Updated upstream
-      var minY = d3.min(_data.raw, function(line) {
-        return d3.min(line.nodes, function(node) {
-          return node.coords[1];
-        });
-      });
-
-=======
       var maxX = d3.max(_data.raw, function(line) {
         return d3.max(line.nodes, function(node) {
           return node.coords[0];
@@ -62,7 +43,6 @@ export default function() {
         });
       });
 
->>>>>>> Stashed changes
       var maxY = d3.max(_data.raw, function(line) {
         return d3.max(line.nodes, function(node) {
           return node.coords[1];
@@ -148,74 +128,6 @@ export default function() {
       .attr('stroke', '#CCECF4')
       .attr('fill', 'none')
       .attr('stroke-width', 1.8 * lineWidth);
-<<<<<<< Updated upstream
-  }
-
-  function drawLines() {
-    gMap
-      .append('g')
-      .attr('class', 'lines')
-      .selectAll('path')
-      .data(_data.lines.lines)
-      .enter()
-      .append('path')
-      .attr('d', function(d) {
-        return line(d, xScale, yScale, lineWidth, lineWidthTickRatio);
-      })
-      .attr('id', function(d) {
-        return d.name;
-      })
-      .attr('stroke', function(d) {
-        return d.color;
-      })
-      .attr('fill', 'none')
-      .attr('stroke-width', function(d) {
-        return d.highlighted ? lineWidth * 1.3 : lineWidth;
-      })
-      .classed('line', true);
-  }
-
-  function drawInterchanges() {
-    var fgColor = '#000000';
-    var bgColor = '#ffffff';
-
-    gMap
-      .append('g')
-      .attr('class', 'interchanges')
-      .selectAll('path')
-      .data(_data.stations.interchanges())
-      .enter()
-      .append('g')
-      .attr('id', function(d) {
-        return d.name;
-      })
-      .on('click', function() {
-        var label = d3.select(this);
-        var name = label.attr('id');
-        listeners.call('click', this, name);
-      })
-      .append('path')
-      .attr('d', interchange(lineWidth))
-      .attr('transform', function(d) {
-        return (
-          'translate(' +
-          xScale(d.x + d.marker[0].shiftX * lineWidthMultiplier) +
-          ',' +
-          yScale(d.y + d.marker[0].shiftY * lineWidthMultiplier) +
-          ')'
-        );
-      })
-      .attr('stroke-width', lineWidth / 2)
-      .attr('fill', function(d) {
-        return d.visited ? fgColor : bgColor;
-      })
-      .attr('stroke', function(d) {
-        return d.visited ? bgColor : fgColor;
-      })
-      .classed('interchange', true)
-      .style('cursor', 'pointer');
-  }
-=======
   }
 function drawLines() {
   gMap
@@ -466,7 +378,6 @@ function drawInterchanges() {
     .classed('interchange', true)
     .style('cursor', 'pointer');
 }
->>>>>>> Stashed changes
 
   function drawStations() {
     gMap
@@ -545,15 +456,6 @@ function drawInterchanges() {
       })
       .style('font-size', lineWidth + 'px')
       .style('-webkit-user-select', 'none')
-<<<<<<< Updated upstream
-      .attr('class', function(d) {
-        return d.marker
-          .map(function(marker) {
-            return marker.line;
-          })
-          .join(' ');
-      })
-=======
 .attr('class', function(d) {
   return (Array.isArray(d.marker) ? d.marker : [])
     .map(function(marker) {
@@ -561,7 +463,6 @@ function drawInterchanges() {
     })
     .join(' ');
 })
->>>>>>> Stashed changes
       .classed('highlighted', function(d) {
         return d.visited;
       })
@@ -626,16 +527,6 @@ function selectLabelNode(nodes, labelPos) {
 
 
   function extractStations(data) {
-<<<<<<< Updated upstream
-    data.lines.forEach(function(line) {
-      for (var node = 0; node < line.nodes.length; node++) {
-        var d = line.nodes[node];
-
-        if (!d.hasOwnProperty('name')) continue;
-
-        if (!data.stations.hasOwnProperty(d.name))
-          throw new Error('Cannot find station with key: ' + d.name);
-=======
   const stationCoordsByName = {};
 
   data.lines.forEach(function (line) {
@@ -644,7 +535,6 @@ function selectLabelNode(nodes, labelPos) {
 
     line.nodes.forEach(function (d) {
       if (!d.name || !data.stations[d.name]) return;
->>>>>>> Stashed changes
 
       const station = data.stations[d.name];
       station.label = station.label || d.label;
@@ -654,45 +544,11 @@ function selectLabelNode(nodes, labelPos) {
       const x = d.coords[0];
       const y = d.coords[1];
 
-<<<<<<< Updated upstream
-        if (station.labelPos === undefined) {
-          station.labelPos = d.labelPos;
-          station.labelShiftX = d.hasOwnProperty('labelShiftCoords')
-            ? d.labelShiftCoords[0]
-            : d.hasOwnProperty('shiftCoords')
-            ? d.shiftCoords[0]
-            : line.shiftCoords[0];
-          station.labelShiftY = d.hasOwnProperty('labelShiftCoords')
-            ? d.labelShiftCoords[1]
-            : d.hasOwnProperty('shiftCoords')
-            ? d.shiftCoords[1]
-            : line.shiftCoords[1];
-        }
-
-        if (d.hasOwnProperty('canonical')) {
-          station.labelPos = d.labelPos;
-          station.labelShiftX = d.hasOwnProperty('labelShiftCoords')
-            ? d.labelShiftCoords[0]
-            : d.hasOwnProperty('shiftCoords')
-            ? d.shiftCoords[0]
-            : line.shiftCoords[0];
-          station.labelShiftY = d.hasOwnProperty('labelShiftCoords')
-            ? d.labelShiftCoords[1]
-            : d.hasOwnProperty('shiftCoords')
-            ? d.shiftCoords[1]
-            : line.shiftCoords[1];
-        }
-
-        station.label = data.stations[d.name].label;
-        station.position = data.stations[d.name].position;
-        station.visited = false;
-=======
       // Shift for rendering only (combined: line + node)
       const shiftX = lineShiftX + ((d.shiftCoords && d.shiftCoords[0]) || 0);
       const shiftY = lineShiftY + ((d.shiftCoords && d.shiftCoords[1]) || 0);
 
       const labelPos = d.labelPos || station.labelPos || "S";
->>>>>>> Stashed changes
 
       const marker = {
         x,
@@ -705,21 +561,6 @@ function selectLabelNode(nodes, labelPos) {
         marker: d.marker || "station",
       };
 
-<<<<<<< Updated upstream
-          station.marker.push({
-            line: line.name,
-            color: line.color,
-            labelPos: d.labelPos,
-            marker: d.hasOwnProperty('marker') ? d.marker : 'station',
-            shiftX: d.hasOwnProperty('shiftCoords')
-              ? d.shiftCoords[0]
-              : line.shiftCoords[0],
-            shiftY: d.hasOwnProperty('shiftCoords')
-              ? d.shiftCoords[1]
-              : line.shiftCoords[1],
-          });
-        }
-=======
       if (!stationCoordsByName[d.name]) {
         stationCoordsByName[d.name] = [];
       }
@@ -734,7 +575,6 @@ function selectLabelNode(nodes, labelPos) {
           shiftX,
           shiftY,
         });
->>>>>>> Stashed changes
       }
     });
   });
@@ -802,13 +642,9 @@ function selectLabelNode(nodes, labelPos) {
 
     var sqrt2 = Math.sqrt(2);
 
-<<<<<<< Updated upstream
-    switch (data.labelPos.toLowerCase()) {
-=======
     const labelPos_safe = data.labelPos || ''
 
     switch (labelPos_safe.toLowerCase()) {
->>>>>>> Stashed changes
       case 'n':
         pos = [0, lineWidth * (numLines - 1) + offset];
         textAnchor = 'middle';

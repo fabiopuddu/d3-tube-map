@@ -1,6 +1,4 @@
 import * as d3 from 'd3';
-<<<<<<< Updated upstream
-=======
 
 
 export function interchange(lineWidth, numLines = 1) {
@@ -28,7 +26,6 @@ export function interchange(lineWidth, numLines = 1) {
   };
 }
 
->>>>>>> Stashed changes
 
 /*
 export function interchange(lineWidth) {
@@ -87,12 +84,7 @@ export function station(
     default:
       break;
   }
-<<<<<<< Updated upstream
-
-  return lineFunction([
-=======
 return lineFunction([
->>>>>>> Stashed changes
     [
       d.x +
         d.shiftX * lineWidthMultiplier +
@@ -111,12 +103,8 @@ return lineFunction([
         (lineWidthMultiplier / 2) * dir[1] +
         (lineWidthMultiplier / lineWidthTickRatio) * dir[1],
     ],
-<<<<<<< Updated upstream
-  ]);
-=======
   ]);	
 
->>>>>>> Stashed changes
 }
 
 export function line(data, xScale, yScale, lineWidth, lineWidthTickRatio) {
